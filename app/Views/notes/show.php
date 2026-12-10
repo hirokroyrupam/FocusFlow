@@ -23,6 +23,14 @@
                 <a href="<?= e($note['resource_url']) ?>" target="_blank" rel="noopener noreferrer"><?= e($note['resource_url']) ?></a>
             </p>
         <?php endif; ?>
+        <?php if (!empty($note['attachment_path'])): ?>
+            <div class="attachment-card mb-3">
+                <i class="bi bi-paperclip me-2"></i>
+                <strong><?= e($note['attachment_name']) ?></strong>
+                <span class="text-muted small ms-2"><?= e(number_format(((int) $note['attachment_size']) / 1048576, 2)) ?> MB</span>
+                <a class="btn btn-sm btn-outline-secondary ms-2" href="<?= e(url('/notes/' . $note['id'] . '/attachment')) ?>"><i class="bi bi-download me-1"></i>Download</a>
+            </div>
+        <?php endif; ?>
         <div class="note-body"><?= nl2br(e($note['content'])) ?></div>
     </div></div>
 </div>
