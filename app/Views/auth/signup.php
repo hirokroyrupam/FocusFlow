@@ -4,6 +4,19 @@
             <h1 class="h3 mb-1">Create your account</h1>
             <p class="text-muted">Your courses, tasks and notes stay private to you.</p>
 
+            <?php if (\App\Core\Env::get('GOOGLE_CLIENT_ID') !== ''): ?>
+                <div class="google-signin-section mb-3">
+                    <div id="googleSignUpButton" class="google-signin-button"></div>
+                    <form id="googleSignUpForm" method="post" action="<?= e(url('/auth/google')) ?>" class="d-none">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="credential" id="googleSignUpCredential">
+                    </form>
+                </div>
+                <div class="auth-divider"><span>or sign up with email</span></div>
+            <?php else: ?>
+                <div class="alert alert-info small" role="status">Google sign-up is not enabled yet. Add your Google OAuth Client ID to GOOGLE_CLIENT_ID in your .env file to show the Google button.</div>
+            <?php endif; ?>
+
             <form method="post" action="<?= e(url('/signup')) ?>" data-validate novalidate>
                 <?= csrf_field() ?>
                 <div class="mb-3">
@@ -43,3 +56,42 @@
         </div>
     </div>
 </div>
+
+
+<?php if (\App\Core\Env::get('GOOGLE_CLIENT_ID') !== ''): ?>
+<script>
+(function () {
+    const clientId = <?= json_encode(\App\Core\Env::get('GOOGLE_CLIENT_ID')) ?>;
+    const button = document.getElementById('googleSignUpButton');
+    const form = document.getElementById('googleSignUpForm');
+    const credential = document.getElementById('googleSignUpCredential');
+    if (!button || !form || !credential) return;
+
+    function renderGoogleButton() {
+        if (!window.google || !google.accounts || !google.accounts.id || button.dataset.initialized === 'true') return;
+        google.accounts.id.initialize({
+            client_id: clientId,
+            callback: function (response) {
+                credential.value = response.credential;
+                form.submit();
+            }
+        });
+        google.accounts.id.renderButton(button, {
+            theme: 'outline',
+            size: 'large',
+            shape: 'rectangular',
+            text: 'signup_with',
+            width: Math.min(360, button.clientWidth || 360)
+        });
+        button.dataset.initialized = 'true';
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = renderGoogleButton;
+    document.head.appendChild(script);
+})();
+</script>
+<?php endif; ?>
