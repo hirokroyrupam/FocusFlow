@@ -15,13 +15,21 @@ $navLinks = [
 ];
 ?>
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title ?? 'FocusFlow') ?> | FocusFlow</title>
     <meta name="base-url" content="<?= e(base_path()) ?>">
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
+    <script>
+    (function () {
+        var theme = localStorage.getItem('focusflow-theme') === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute('data-bs-theme', theme);
+        document.documentElement.style.colorScheme = theme;
+    })();
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,6 +64,7 @@ $navLinks = [
                     <?php endforeach; ?>
                 </ul>
                 <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-nav" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch color theme"><i class="bi bi-moon-stars" data-theme-icon></i></button>
                     <a class="btn btn-nav position-relative" href="<?= e(url('/dashboard#reminders')) ?>"
                        aria-label="Reminders: <?= (int) $reminderCount ?> due soon or overdue">
                         <i class="bi bi-bell"></i>
@@ -84,6 +93,7 @@ $navLinks = [
             <?php else: ?>
                 <ul class="navbar-nav me-auto"></ul>
                 <div class="d-flex gap-2">
+                    <button class="btn btn-nav" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch color theme"><i class="bi bi-moon-stars" data-theme-icon></i></button>
                     <a class="btn btn-nav" href="<?= e(url('/login')) ?>">Log in</a>
                     <a class="btn btn-primary btn-sm" href="<?= e(url('/signup')) ?>">Sign up free</a>
                 </div>
@@ -114,6 +124,7 @@ $navLinks = [
     </div>
 </footer>
 
+
 <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -129,6 +140,7 @@ $navLinks = [
         </div>
     </div>
 </div>
+
 
 <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastArea" aria-live="polite"></div>
 
