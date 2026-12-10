@@ -8,7 +8,7 @@ $val     = static fn(string $k, string $d = '') => old($k, $note[$k] ?? $d);
     <h1 class="h2 mb-4"><?= $editing ? 'Edit note' : 'Add a note' ?></h1>
 
     <div class="panel"><div class="panel-body p-4">
-        <form method="post" action="<?= e($action) ?>" data-validate novalidate>
+        <form method="post" action="<?= e($action) ?>" enctype="multipart/form-data" data-validate novalidate>
             <?= csrf_field() ?>
             <div class="row g-3 mb-3">
                 <div class="col-md-7">
@@ -39,6 +39,13 @@ $val     = static fn(string $k, string $d = '') => old($k, $note[$k] ?? $d);
                 <input type="url" class="form-control<?= invalid_class('resource_url') ?>" id="resource_url" name="resource_url"
                        maxlength="500" value="<?= e($val('resource_url')) ?>" data-label="Link" placeholder="https://">
                 <div class="invalid-feedback"><?= e(field_error('resource_url')) ?></div>
+            </div>
+            <div class="mb-4">
+                <label for="attachment" class="form-label">Attach a local file <span class="text-muted">(optional, max 10 MB)</span></label>
+                <input type="file" class="form-control" id="attachment" name="attachment" accept=".pdf,.txt,.md,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp">
+                <?php if ($editing && !empty($note['attachment_name'])): ?>
+                    <div class="form-text">Current file: <?= e($note['attachment_name']) ?>. Choose a new file to replace it.</div>
+                <?php endif; ?>
             </div>
             <div class="d-flex gap-2">
                 <button class="btn btn-primary" type="submit"><?= $editing ? 'Save changes' : 'Save note' ?></button>
