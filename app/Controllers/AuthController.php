@@ -12,6 +12,8 @@ use PDOException;
 
 class AuthController extends Controller
 {
+    
+    
     private const DUMMY_HASH = '$2y$10$DPuooU4HDs/TUD2lw2UxbuHxZCHXZ.TzgxNiwQVXJIru6Rb6iwAx6';
 
     public function showSignup(): void
@@ -54,7 +56,7 @@ class AuthController extends Controller
         try {
             $id = $users->create($name, $email, password_hash($password, PASSWORD_DEFAULT));
         } catch (PDOException $e) {
-            if ($e->getCode() === '23000') {
+            if ($e->getCode() === '23000') {   
                 $v->addError('email', 'An account with this email already exists. Try logging in.');
                 $this->backWithErrors($v, ['name' => $name, 'email' => $email], '/signup');
             }
@@ -88,6 +90,7 @@ class AuthController extends Controller
 
         $user = $users->findByEmail($email);
 
+        
         if ($user !== null && !empty($user['locked_until']) && strtotime($user['locked_until']) > time()) {
             $minutes = (int) ceil((strtotime($user['locked_until']) - time()) / 60);
             $v->addError('form', "Too many failed attempts. Try again in $minutes minute" . ($minutes === 1 ? '' : 's') . '.');
@@ -111,6 +114,61 @@ class AuthController extends Controller
 
         Auth::login($user);
         Flash::add('success', 'Welcome back, ' . $user['name'] . '.');
+        $this->redirect('/dashboard');
+    }
+
+    public function google(): void
+    {
+        $this->guestOnly();
+        $clientId = trim(\App\Core\Env::get('GOOGLE_CLIENT_ID'));
+        $credential = is_string($_POST['credential'] ?? null) ? trim($_POST['credential']) : '';
+        if ($clientId === '' || $credential === '' || !function_exists('curl_init')) {
+            Flash::add('danger', 'Google login is not configured. Check the Google client ID and PHP cURL extension.');
+            $this->redirect('/login');
+        }
+
+        $ch = curl_init('https://oauth2.googleapis.com/tokeninfo?id_token=' . rawurlencode($credential));
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 10,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_SSL_VERIFYPEER => true,
+        ]);
+        $response = curl_exec($ch);
+        $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        $claims = is_string($response) ? json_decode($response, true) : null;
+
+        if ($status !== 200 || !is_array($claims)
+            || !hash_equals($clientId, (string) ($claims['aud'] ?? ''))
+            || !in_array((string) ($claims['iss'] ?? ''), ['accounts.google.com', 'https://accounts.google.com'], true)
+            || ($claims['email_verified'] ?? '') !== 'true'
+            || empty($claims['sub']) || empty($claims['email'])) {
+            Flash::add('danger', 'Google sign-in could not be verified. Please try again.');
+            $this->redirect('/login');
+        }
+
+        $email = strtolower((string) $claims['email']);
+        $name = trim((string) ($claims['name'] ?? ''));
+        if ($name === '') {
+            $name = strstr($email, '@', true) ?: 'Google user';
+        }
+        $users = new User();
+        $user = $users->findByEmail($email);
+        if ($user === null) {
+            try {
+                $id = $users->createGoogleUser(mb_substr($name, 0, 100), $email);
+                $user = ['id' => $id, 'name' => mb_substr($name, 0, 100)];
+            } catch (PDOException $e) {
+                $user = $users->findByEmail($email);
+                if ($user === null) {
+                    throw $e;
+                }
+            }
+        }
+
+        Auth::login($user);
+        Flash::add('success', 'Signed in with Google. Welcome, ' . $user['name'] . '!');
         $this->redirect('/dashboard');
     }
 
