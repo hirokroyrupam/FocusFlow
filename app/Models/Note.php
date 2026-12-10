@@ -66,18 +66,18 @@ class Note
     public function create(int $userId, array $d): int
     {
         $stmt = $this->db->prepare(
-            'INSERT INTO notes (user_id, course_id, title, content, resource_url) VALUES (?, ?, ?, ?, ?)'
+            'INSERT INTO notes (user_id, course_id, title, content, resource_url, attachment_path, attachment_name, attachment_mime, attachment_size) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
-        $stmt->execute([$userId, $d['course_id'], $d['title'], $d['content'], $d['resource_url'] ?: null]);
+        $stmt->execute([$userId, $d['course_id'], $d['title'], $d['content'], $d['resource_url'] ?: null, $d['attachment_path'] ?? null, $d['attachment_name'] ?? null, $d['attachment_mime'] ?? null, $d['attachment_size'] ?? null]);
         return (int) $this->db->lastInsertId();
     }
 
     public function update(int $id, int $userId, array $d): void
     {
         $stmt = $this->db->prepare(
-            'UPDATE notes SET course_id = ?, title = ?, content = ?, resource_url = ? WHERE id = ? AND user_id = ?'
+            'UPDATE notes SET course_id = ?, title = ?, content = ?, resource_url = ?, attachment_path = ?, attachment_name = ?, attachment_mime = ?, attachment_size = ? WHERE id = ? AND user_id = ?'
         );
-        $stmt->execute([$d['course_id'], $d['title'], $d['content'], $d['resource_url'] ?: null, $id, $userId]);
+        $stmt->execute([$d['course_id'], $d['title'], $d['content'], $d['resource_url'] ?: null, $d['attachment_path'] ?? null, $d['attachment_name'] ?? null, $d['attachment_mime'] ?? null, $d['attachment_size'] ?? null, $id, $userId]);
     }
 
     public function delete(int $id, int $userId): void
