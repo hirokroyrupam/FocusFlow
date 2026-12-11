@@ -1,3 +1,20 @@
-.env
+# Local secrets and environment files
+/.env
+/.env.*
+!/.env.example
+
+# Runtime data: keep only the placeholder files in Git
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+
+# Dependencies and generated output
 /vendor/
 /node_modules/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
