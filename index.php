@@ -18,7 +18,7 @@ use App\Controllers\TaskController;
 use App\Core\Csrf;
 use App\Core\Router;
 
-Csrf::guard();
+Csrf::guard();   
 
 $router = new Router();
 
@@ -27,6 +27,7 @@ $router->get('/signup',  [AuthController::class, 'showSignup']);
 $router->post('/signup', [AuthController::class, 'signup']);
 $router->get('/login',   [AuthController::class, 'showLogin']);
 $router->post('/login',  [AuthController::class, 'login']);
+$router->post('/auth/google', [AuthController::class, 'google']);
 $router->post('/logout', [AuthController::class, 'logout']);
 
 $router->get('/dashboard', [DashboardController::class, 'index']);
@@ -62,6 +63,7 @@ $router->get('/notes/{id}',           [NoteController::class, 'show']);
 $router->get('/notes/{id}/edit',      [NoteController::class, 'edit']);
 $router->post('/notes/{id}',          [NoteController::class, 'update']);
 $router->post('/notes/{id}/delete',   [NoteController::class, 'destroy']);
+$router->get('/notes/{id}/attachment', [NoteController::class, 'downloadAttachment']);
 
 $router->get('/goals',                [StudyGoalController::class, 'index']);
 $router->get('/goals/create',         [StudyGoalController::class, 'create']);
