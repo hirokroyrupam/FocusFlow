@@ -4,6 +4,7 @@
     const base = document.querySelector('meta[name="base-url"]').content;
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
 
+    
     function toast(message, type) {
         const area = document.getElementById('toastArea');
         const el = document.createElement('div');
@@ -19,6 +20,7 @@
 
     window.FocusFlow = { base: base, csrf: csrf, url: function (p) { return base + p; }, toast: toast };
 
+    
     function labelFor(el, form) {
         if (el.dataset.label) { return el.dataset.label; }
         const label = el.id ? form.querySelector('label[for="' + el.id + '"]') : null;
@@ -102,6 +104,7 @@
                 first.focus();
                 return;
             }
+            
             const btn = form.querySelector('button[type="submit"]');
             if (btn && !btn.disabled) {
                 btn.dataset.originalHtml = btn.innerHTML;
@@ -110,12 +113,13 @@
             }
         });
 
+        
         function recheck(e) {
             const el = e.target;
             if (el.classList && el.classList.contains('is-invalid')) {
                 showError(el, checkField(el, form));
             }
-            if (el.dataset && el.id) {
+            if (el.dataset && el.id) {   
                 form.querySelectorAll('[data-match="#' + el.id + '"], [data-after="#' + el.id + '"]').forEach(function (dep) {
                     if (dep.classList.contains('is-invalid')) { showError(dep, checkField(dep, form)); }
                 });
@@ -125,6 +129,7 @@
         form.addEventListener('change', recheck);
     });
 
+    
     window.addEventListener('pageshow', function () {
         document.querySelectorAll('button[data-original-html]').forEach(function (btn) {
             btn.innerHTML = btn.dataset.originalHtml;
@@ -132,6 +137,7 @@
         });
     });
 
+    
     const confirmEl = document.getElementById('confirmModal');
     if (confirmEl) {
         const confirmModal = new bootstrap.Modal(confirmEl);
@@ -150,11 +156,12 @@
                 const form = pendingForm;
                 pendingForm = null;
                 confirmModal.hide();
-                form.submit();
+                form.submit();   
             }
         });
     }
 
+    
     function applyTaskState(row, data) {
         if (!row) { return; }
         row.classList.toggle('is-done', data.completed);
@@ -191,7 +198,7 @@
         const icon = btn.querySelector('i');
         const previousIcon = icon.className;
         btn.disabled = true;
-        icon.className = 'spinner-border spinner-border-sm';
+        icon.className = 'spinner-border spinner-border-sm';   
 
         try {
             const res = await fetch(window.FocusFlow.url('/api/tasks/' + form.dataset.taskId + '/toggle'), {
@@ -204,7 +211,7 @@
                 return;
             }
             let data = null;
-            try { data = await res.json(); } catch (err) {}
+            try { data = await res.json(); } catch (err) {  }
             if (!res.ok || !data || !data.ok) {
                 throw new Error((data && data.error) || 'Request failed');
             }
@@ -219,6 +226,7 @@
         }
     });
 
+    
     const completeEl = document.getElementById('completeModal');
     if (completeEl) {
         const completeModal = new bootstrap.Modal(completeEl);
@@ -236,4 +244,30 @@
         });
         completeEl.addEventListener('shown.bs.modal', function () { input.focus(); input.select(); });
     }
+})();
+
+
+(function () {
+    const root = document.documentElement;
+    const updateThemeControls = () => {
+        const dark = root.getAttribute('data-theme') === 'dark';
+        document.querySelectorAll('[data-theme-icon]').forEach(icon => {
+            icon.className = dark ? 'bi bi-sun' : 'bi bi-moon-stars';
+        });
+        document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+            button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+            button.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
+        });
+    };
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+        button.addEventListener('click', () => {
+            const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            root.setAttribute('data-bs-theme', next);
+            root.style.colorScheme = next;
+            localStorage.setItem('focusflow-theme', next);
+            updateThemeControls();
+        });
+    });
+    updateThemeControls();
 })();
